@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use ThermoVS, please cite the software release and the associated manuscript."
+title: "ThermoVS: Thermodynamics-Informed Multi-Scale Virtual Screening Platform"
+version: 0.1.0
+date-released: 2026-11-27
+type: software
+license: MIT
+repository-code: "https://github.com/weixuphd/thermoVS"
+authors:
+  - family-names: Gao
+    given-names: Peixuan
+  - family-names: Huang
+    given-names: Yuanwei
+  - family-names: Yang
+    given-names: Qianling
+  - family-names: Zuo
+    given-names: Zisheng
+  - family-names: Xu
+    given-names: Siqi
+  - family-names: Huang
+    given-names: Yin
+  - family-names: Wu
+    given-names: Fang
+  - family-names: Xu
+    given-names: Wei

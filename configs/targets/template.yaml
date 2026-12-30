@@ -1,0 +1,27 @@
+# Example per-target configuration — matches thermovs.config.TargetConfig
+name: "my_target"
+protein_sequence: "MGILPSPGMPALLSLVSLLSVLLMGCVAETGT..."
+protein_structure: null
+pocket_residues: null
+binding_site_center: null
+data:
+  active: "data/active.smi"
+  inactive: "data/inactive.smi"
+  assay_type: "IC50"
+  threshold: 10.0
+training:
+  mode: "few_shot"
+  split_method: "umap_cluster"
+  val_folds: 5
+  pretrained_model: "thermomol_base_v2.pt"
+screening:
+  library: "data/screening_lib.smi"
+  mode: "accurate"
+  top_k: 500
+  filters:
+    drug_likeness: {mw: [100, 500], logP: [-1, 5]}
+    pains_filter: true
+    synthesizability: {min_score: 3.0}
+output:
+  metrics: ["hit_rate", "BEDROC", "EF_1%", "AUPRC", "AUROC"]
+  export_formats: ["csv", "sdf", "pdf_report"]

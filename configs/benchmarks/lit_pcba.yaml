@@ -1,0 +1,43 @@
+# LIT-PCBA Benchmark Configuration
+# ---------------------------------------------------------------------------
+# LIT-PCBA provides 15 targets with experimentally validated active compounds
+# and property-matched decoys, making it one of the fairest benchmarks for
+# virtual screening evaluation.
+# ---------------------------------------------------------------------------
+
+name: LIT-PCBA
+description: "15 targets with experimentally validated actives and property-matched decoys"
+
+# Number of protein targets in the full benchmark
+n_targets: 15
+
+# Evaluation metrics computed per target, then averaged
+metrics:
+  - AUROC       # Area under the ROC curve
+  - EF_1%       # Enrichment factor at 1 %
+  - BEDROC      # Boltzmann-enhanced discrimination of ROC
+  - AUPRC       # Area under the precision-recall curve
+  - EF_5%       # Enrichment factor at 5 %
+  - logAUC      # Log-scaled AUC (0.1%-1% FPR)
+
+# How train/val/test splits are created
+# "umap_cluster" splits by clustering molecular embeddings so that
+# the test scaffolds are maximally distinct from training scaffolds.
+split_method: "umap_cluster"
+
+# Fraction of data used for test / validation
+test_fraction: 0.2
+val_fraction: 0.1
+
+# Random seed for reproducibility
+seed: 42
+
+# Target-specific overrides (optional)
+# Each target can specify its own split fractions or metric weights.
+targets:
+  # Example target entry:
+  # ALDH1:
+  #   test_fraction: 0.15
+  #   metric_weights:
+  #     AUROC: 1.0
+  #     BEDROC: 0.5

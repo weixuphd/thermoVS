@@ -1,0 +1,10 @@
+name: thermovs
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - rdkit=2024.03.4
+  - pip
+  - pip:
+      - -r requirements.txt

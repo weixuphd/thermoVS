@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# ThermoVS — Docker Compose multi-service deployment
+# ---------------------------------------------------------------------------
+# Start all services:
+#   docker-compose up -d
+#
+# Scale workers:
+#   docker-compose up -d --scale worker=4
+#
+# View logs:
+#   docker-compose logs -f api
+# ---------------------------------------------------------------------------
+
+version: "3.8"
+
+services:
+  # ---- FastAPI application server ------------------------------------------
+  api:
+    build: .
+    image: thermovs:latest
+    container_name: thermovs-api
+    ports:
+      - "8000:8000"
+    environment:
+      - THERMOVS_CONFIG=/app/configs/default.yaml
+      - THERMOVS_DEVICE=cuda
+      - CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./results:/app/results
+      - ./logs:/app/logs
+    depends_on:
+      - redis
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 6
+              capabilities: [gpu]
+
+  # ---- Redis (message broker + result backend for Celery) -------------------
+  redis:
+    image: redis:7-alpine
+    container_name: thermovs-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ---- Celery worker for async screening jobs -------------------------------
+  worker:
+    build: .
+    image: thermovs:latest
+    container_name: thermovs-worker
+    command: >
+      celery -A webui.backend.tasks.celery_app worker
+      --loglevel=info
+      --concurrency=2
+      --max-tasks-per-child=50
+    environment:
+      - CUDA_VISIBLE_DEVICES=0,1
+      - THERMOVS_DEVICE=cuda
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./results:/app/results
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+
+  # ---- Celery beat scheduler (optional — for recurring screening runs) ------
+  beat:
+    build: .
+    image: thermovs:latest
+    container_name: thermovs-beat
+    command: celery -A webui.backend.tasks.celery_app beat --loglevel=info
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+    restart: unless-stopped
+    profiles:
+      - scheduler   # only starts with: docker-compose --profile scheduler up
+
+volumes:
+  redis_data:
+    driver: local

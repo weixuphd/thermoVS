@@ -1,0 +1,10 @@
+# Pocket-conditioned re-ranking (contact features).
+# Paths are resolved relative to this YAML file unless absolute.
+# Use this when the ligand-only baseline is not saturated (e.g. LIT-PCBA);
+# on DUD-E-like benchmarks with ECFP4 AUROC ~0.99 the contact term is parity.
+receptor_pdb: /path/to/receptor.pdb
+crystal_ligand_mol2: /path/to/crystal_ligand.mol2
+actives_smi: /path/to/known_actives.smi
+decoys_smi: /path/to/known_decoys.smi
+alpha: 0.2
+max_train_per_class: 100
