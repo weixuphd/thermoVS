@@ -135,4 +135,4 @@ associated manuscript when using the platform.
 ## Contact
 
 Open an issue on GitHub or contact the corresponding author, Wei Xu
-(xuwei3322@smu.edu.cn).
+(weixuphd@gmail.com).
